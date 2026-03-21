@@ -13,39 +13,59 @@ def main():
                     p = input("What is your password? ")
                     checkPass(p)
                 case 2:
-                    print(generatePass())
+                    while True:
+                        try:
+                            length = int(input("Enter password length: "))
+                            if length < 8:
+                                print("Minimum password length is 8 digits.")
+                            else:
+                                print(generatePass(length))
+                                break
+
+                        except ValueError:
+                            print("Enter numbers, not letters")
+
+
                 case 3:
                     break
-
-
-
-
+                case _:
+                    print("Incorrect choice")
 
 
 def checkPass(p):
     if popularPass(p):
+        print("Weak password")
         return
     strength = checkLength(p) + checkUpper(p) + checkDigits(p) + checkLower(p) + checkSpecial(p)
     printScore(strength, p)
     return strength
 
-def checking(p):
-    strength = checkLength(p) + checkUpper(p) + checkDigits(p) + checkLower(p) + checkSpecial(p)
-    return strength
 
-def generatePass():
+def generatePass(length):
     special_char = list("@#$%^&*()-+?_=,<>/")
     numbers = list("0123456789")
-    a = list(string.ascii_lowercase)+list(string.ascii_uppercase)+special_char+numbers
+    lower_case = list(string.ascii_lowercase)
+    upper_case = list(string.ascii_uppercase)
     password = ""
-    while True:
-        password  += random.choice(a)
-        if len(password)>=8:
-            if checking(password) == 100:
-                break
+    dictionary = {
+        "sp":special_char,
+        "num":numbers,
+        "lower":lower_case,
+        "up":upper_case,
+    }
+    for i in dictionary:
+        password += random.choice(dictionary[i])
 
-    return password
+    for i in range(length-4):
+        password += random.choice(special_char+numbers+lower_case+upper_case)
 
+    password = list(password)
+    random.shuffle(password)
+    real_password = ""
+    for i in password:
+        real_password +=i
+
+    return real_password
 
 
 def popularPass(p):
@@ -53,6 +73,7 @@ def popularPass(p):
     if p in popular_passwords:
         print("This is a very common password")
         return True
+
 
 def printScore(strength, p):
     if strength == 100:
